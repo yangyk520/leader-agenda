@@ -33,39 +33,18 @@
       </div>
     </div>
   </div>
-  <div v-if="propData.showWld" class="table leader_table">
-    <div class="table_header flex_between">
-      <div class="table_header_left flex_start">
-        <div class="icon"></div>
-        <div class="text">{{propData.showSubordinate?'':'委'}}领导{{weekOrMonth}}</div>
-      </div>
-    </div>
-    <div class="table_body">
-      <vue-scroll :ops="scrollOps">
-        <div v-if="table_data_leader && table_data_leader.length" class="table_body_block flex_start">
-          <div v-for="(item,index) in table_data_leader" @click="clickItem(item,1)" :key="index" class="list flex_start">
-            <div class="status" :class="getStatusClassName(item.updateStatus)"></div>
-            <div class="name">{{ item.bt }}</div>
-          </div>
-        </div>
-        <div class="empty_blcok" v-else>
-          <a-empty description="暂无数据" />
-        </div>
-      </vue-scroll>
-    </div>
-  </div>
-  <div class="footer_block flex_between" :style="`height:calc(100vh - ${propData.showWld ? 343 : 141 }px)`">
-    <div class="table depart_table" :style="`width:${propData.showSubordinate ? '100%' : '50%'}`">
+  <div class="table_container">
+    <div v-if="propData.showWld" class="table leader_table">
       <div class="table_header flex_between">
         <div class="table_header_left flex_start">
           <div class="icon"></div>
-          <div class="text">{{propData.showSubordinate?'科室':'机关处室'}}{{weekOrMonth}}</div>
+          <div class="text">{{propData.showSubordinate?'':'委'}}领导{{weekOrMonth}}</div>
         </div>
       </div>
       <div class="table_body">
         <vue-scroll :ops="scrollOps">
-          <div v-if="table_data_depart && table_data_depart.length" class="table_body_block flex_start">
-            <div v-for="(item,index) in table_data_depart" @click="clickItem(item,2)" :key="index" class="list flex_start">
+          <div v-if="table_data_leader && table_data_leader.length" class="table_body_block flex_start">
+            <div v-for="(item,index) in table_data_leader" @click="clickItem(item,1)" :key="index" class="list flex_start">
               <div class="status" :class="getStatusClassName(item.updateStatus)"></div>
               <div class="name">{{ item.bt }}</div>
             </div>
@@ -76,17 +55,18 @@
         </vue-scroll>
       </div>
     </div>
-    <div class="table unit_table" v-if="!propData.showSubordinate">
+
+    <div v-if="table_data_exList && table_data_exList.length" class="table leader_table">
       <div class="table_header flex_between">
         <div class="table_header_left flex_start">
           <div class="icon"></div>
-          <div class="text">事业单位{{weekOrMonth}}</div>
+          <div class="text">二巡一周工作安排</div>
         </div>
       </div>
       <div class="table_body">
         <vue-scroll :ops="scrollOps">
-          <div v-if="table_data_unit && table_data_unit.length" class="table_body_block flex_start">
-            <div v-for="(item,index) in table_data_unit" @click="clickItem(item,3)" :key="index" class="list flex_start">
+          <div v-if="table_data_exList && table_data_exList.length" class="table_body_block flex_start">
+            <div v-for="(item,index) in table_data_exList" @click="clickItem(item,1)" :key="index" class="list flex_start">
               <div class="status" :class="getStatusClassName(item.updateStatus)"></div>
               <div class="name">{{ item.bt }}</div>
             </div>
@@ -95,6 +75,51 @@
             <a-empty description="暂无数据" />
           </div>
         </vue-scroll>
+      </div>
+    </div>
+
+    <div class="footer_block flex_between">
+      <div class="table depart_table" :style="`width:${propData.showSubordinate ? '100%' : '50%'}`">
+        <div class="table_header flex_between">
+          <div class="table_header_left flex_start">
+            <div class="icon"></div>
+            <div class="text">{{propData.showSubordinate?'科室':'机关处室'}}{{weekOrMonth}}</div>
+          </div>
+        </div>
+        <div class="table_body">
+          <vue-scroll :ops="scrollOps">
+            <div v-if="table_data_depart && table_data_depart.length" class="table_body_block flex_start">
+              <div v-for="(item,index) in table_data_depart" @click="clickItem(item,2)" :key="index" class="list flex_start">
+                <div class="status" :class="getStatusClassName(item.updateStatus)"></div>
+                <div class="name">{{ item.bt }}</div>
+              </div>
+            </div>
+            <div class="empty_blcok" v-else>
+              <a-empty description="暂无数据" />
+            </div>
+          </vue-scroll>
+        </div>
+      </div>
+      <div class="table unit_table" v-if="!propData.showSubordinate">
+        <div class="table_header flex_between">
+          <div class="table_header_left flex_start">
+            <div class="icon"></div>
+            <div class="text">事业单位{{weekOrMonth}}</div>
+          </div>
+        </div>
+        <div class="table_body">
+          <vue-scroll :ops="scrollOps">
+            <div v-if="table_data_unit && table_data_unit.length" class="table_body_block flex_start">
+              <div v-for="(item,index) in table_data_unit" @click="clickItem(item,3)" :key="index" class="list flex_start">
+                <div class="status" :class="getStatusClassName(item.updateStatus)"></div>
+                <div class="name">{{ item.bt }}</div>
+              </div>
+            </div>
+            <div class="empty_blcok" v-else>
+              <a-empty description="暂无数据" />
+            </div>
+          </vue-scroll>
+        </div>
       </div>
     </div>
   </div>
@@ -121,6 +146,7 @@ export default {
       table_data_leader: [],
       table_data_depart: [],
       table_data_unit: [],
+      table_data_exList: [],
     }
   },
   props: {},
@@ -193,6 +219,7 @@ export default {
           this.table_data_leader = res.data.data.wldList;
           this.table_data_depart = res.data.data.deptList;
           this.table_data_unit = res.data.data.unitList;
+          this.table_data_exList = res.data.data.exList;
         }
       }).catch((err) => {
           console.log(err)
@@ -387,6 +414,10 @@ export default {
 .IWeeklyWorkReview_app{
   padding: 0 20px 20px 20px;
   background: white;
+  height: 100vh !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   .IWeeklyWorkReview_app_header{
     padding: 14px 10px;
     border-bottom: 1px solid rgba(216,216,216,1);;
@@ -446,19 +477,11 @@ export default {
       }
     }
   }
-  .leader_table{
-    height: 184px;
-    margin-top: 18px;
-    .table_body_block{
-      height: calc(100% - 48px);
-      flex-wrap: wrap;
-      padding: 20px 50px;
-      .list{
-        width: 20%;
-        padding: 15px 10px;
-        
-      }
-    }
+  .table_container {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
   .table{
     overflow: hidden;
@@ -518,8 +541,23 @@ export default {
       }
     }
   }
+  .leader_table{
+    // height: 184px;
+    margin-top: 15px;
+    .table_body_block{
+      // height: calc(100% - 48px);
+      flex-wrap: wrap;
+      padding: 10px 50px;
+      .list{
+        width: 20%;
+        padding: 15px 10px;
+        
+      }
+    }
+  }
   .footer_block{
-    height: calc(100vh - 343px);
+    flex: 1;
+    overflow: hidden;
     margin-top: 15px;
     .table{
       width: 50%;
