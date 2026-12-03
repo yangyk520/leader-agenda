@@ -33,10 +33,10 @@
         重置
       </a-button>
     </div>
-    <div class="salary-total-bar">
+    <!-- <div class="salary-total-bar">
       <span class="salary-total-label">本次查询发放总额：</span>
       <span class="salary-total-value">{{ formatMoney(totalAmount) }}</span>
-    </div>
+    </div>  -->
     <div class="salary-header">
       <div class="salary-tabs">
         <div
@@ -97,19 +97,22 @@ export default {
       tabList: [
         { key: "basic", name: "基本工资" },
         { key: "allowance", name: "津补贴" },
-        { key: "oneTime", name: "一次性收入" }
+        { key: "oneTime", name: "一次性收入" },
+        { key: "cumulative", name: "累计发放金额" }
       ],
       // 表格数据
       tableData: {
         basic: [],
         allowance: [],
-        oneTime: []
+        oneTime: [],
+        cumulative: []
       },
       // 汇总数据
       summaryData: {
         basic: {},
         allowance: {},
-        oneTime: {}
+        oneTime: {},
+        cumulative: {}
       }
     };
   },
@@ -477,12 +480,14 @@ export default {
             this.tableData = {
               basic: data.salaryArray || [],
               allowance: data.allowanceArray || [],
-              oneTime: data.atOnceArray || []
+              oneTime: data.atOnceArray || [],
+              cumulative: data.cumulativeArray || []
             };
             this.summaryData = {
               basic: data.salaryTotal || {},
               allowance: data.allowanceTotal || {},
-              oneTime: data.atOnceTotal || {}
+              oneTime: data.atOnceTotal || {},
+              cumulative: data.cumulativeTotal || {}
             };
           } else {
             this.resetData();
@@ -499,8 +504,8 @@ export default {
     },
     resetData() {
       this.totalAmount = 0;
-      this.tableData = { basic: [], allowance: [], oneTime: [] };
-      this.summaryData = { basic: {}, allowance: {}, oneTime: {} };
+      this.tableData = { basic: [], allowance: [], oneTime: [], cumulative: [] };
+      this.summaryData = { basic: {}, allowance: {}, oneTime: {}, cumulative: {} };
     },
     // 模拟数据（开发或接口异常时展示）
     loadMockData() {
@@ -573,9 +578,18 @@ export default {
         年度考核奖: "2002.1", 未休假补贴: "4446", 其他一: "423", 年月: "202608"
       }];
 
+      const cumulativeTotal = {
+        姓名: "合计", 部门: "", 年月: "", 小计: "37781.67",
+        实发工资: "20001", 实发津补贴: "11113.67", 实发一次性: "6667"
+      };
+      const cumulativeArray = [{
+        姓名: "冯老师", 部门: "动员处", 年月: "202608", 小计: "37781.67",
+        实发工资: "20001", 实发津补贴: "11113.67", 实发一次性: "6667"
+      }];
+
       this.totalAmount = 75626.34;
-      this.tableData = { basic: salaryArray, allowance: allowanceArray, oneTime: atOnceArray };
-      this.summaryData = { basic: salaryTotal, allowance: allowanceTotal, oneTime: atOnceTotal };
+      this.tableData = { basic: salaryArray, allowance: allowanceArray, oneTime: atOnceArray, cumulative: cumulativeArray };
+      this.summaryData = { basic: salaryTotal, allowance: allowanceTotal, oneTime: atOnceTotal, cumulative: cumulativeTotal };
     },
     /**
      * 组件通信：接收消息的方法
@@ -773,6 +787,7 @@ export default {
     background: #f9fcfe;
     color: #333333;
     font-weight: 600;
+    // text-align: center !important;
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
